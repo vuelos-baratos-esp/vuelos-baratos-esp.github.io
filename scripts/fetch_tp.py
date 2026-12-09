@@ -7,9 +7,45 @@ import json, os, sys, time, math, urllib.request, urllib.parse, datetime as dt
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cities import C, TP_CODE, COUNTRY
 TOKEN = os.environ.get("TP_TOKEN", "").strip()
-if not TOKEN: sys.exit("Falta TP_TOKEN")
+USE_FR = os.environ.get("USE_RYANAIR", "1") == "1"
+if not TOKEN and not USE_FR: sys.exit("Falta TP_TOKEN")
+ALIAS = {"MXP": "BGY", "VCE": "TSF", "GLA": "PIK", "LGW": "STN", "LTN": "STN", "MME": "NCL"}
+def ryanair():
+    """Tarifas exactas de Ryanair (la aerolínea con más rutas en ALC). Devuelve {clave: (ida, vuelta)}."""
+    out = {}
+    def get(url):
+        try:
+            return json.load(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=30))
+        except Exception as e:
+            print("ryanair", e, file=sys.stderr); return {}
+    for day in range(1, 29):
+        d = f"2027-02-{day:02d}"
+        for f in get(f"https://services-api.ryanair.com/farfnd/v4/oneWayFares?departureAirportIataCode=ALC&outboundDepartureDateFrom={d}&outboundDepartureDateTo={d}&currency=EUR&market=es-es&language=es").get("fares", []):
+            o = f["outbound"]; a = o["arrivalAirport"]["iataCode"]; k = ALIAS.get(a, a)
+            if k not in C: continue
+            cur = out.setdefault(k, ({}, {}))[0].get(str(day))
+            if cur is None or o["price"]["value"] < cur["p"]:
+                out[k][0][str(day)] = {"p": o["price"]["value"], "dep": o["departureDate"][11:16], "arr": o["arrivalDate"][11:16], "al": "FR", "fn": o["flightNumber"], "ap": a}
+        time.sleep(0.5)
+    airports = {}
+    for k, (days, _) in list(out.items()):
+        for v in days.values(): airports.setdefault(k, set()).add(v["ap"])
+    for k, aps in airports.items():
+        for a in aps:
+            for m, off, lim in (("2027-02-01", 0, 28), ("2027-03-01", 28, 10)):
+                for f in get(f"https://services-api.ryanair.com/farfnd/v4/oneWayFares/{a}/ALC/cheapestPerDay?outboundMonthOfDate={m}&currency=EUR").get("outbound", {}).get("fares", []):
+                    dd = int(f["day"][8:10])
+                    if dd > lim or not f.get("price") or f.get("unavailable") or f.get("soldOut"): continue
+                    key = str(dd + off); cur = out[k][1].get(key)
+                    if cur is None or f["price"]["value"] < cur["p"]:
+                        out[k][1][key] = {"p": f["price"]["value"], "dep": f["departureDate"][11:16], "arr": f["arrivalDate"][11:16], "al": "FR", "fn": "FR", "ap": a}
+                time.sleep(0.4)
+    return out
+FR = ryanair() if USE_FR else {}
+print("Ryanair:", len(FR), "destinos", file=sys.stderr)
 API = "https://api.travelpayouts.com/aviasales/v3/grouped_prices"
 def grouped(origin, dest, month):
+    if not TOKEN: return {}
     q = urllib.parse.urlencode({"origin": origin, "destination": dest, "departure_at": month, "group_by": "departure_at",
                                 "direct": "true", "currency": "eur", "market": "es"})
     for i in range(3):
@@ -49,6 +85,10 @@ for key, (name, tag, note, sights, hotels) in C.items():
             if d > lim: continue
             ret[str(d + off)] = leg(v); ret[str(d + off)]["ap"] = v.get("origin_airport", code)
         time.sleep(0.25)
+    frd, frr = FR.get(key, ({}, {}))
+    for src, fr in ((days, frd), (ret, frr)):
+        for d, v in fr.items():
+            if d not in src or v["p"] < src[d]["p"]: src[d] = v
     if not days: continue
     pd, pr = prev.get(key, ({}, {}))
     for src, pp in ((days, pd), (ret, pr)):
@@ -62,6 +102,6 @@ for key, (name, tag, note, sights, hotels) in C.items():
     print(key, len(days), len(ret), file=sys.stderr)
 if len(cities) < 10: sys.exit(f"Solo {len(cities)} destinos: no sobrescribo data.json")
 json.dump({"updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
-           "source": "Travelpayouts / Aviasales (vuelos directos, todas las aerolíneas)", "cities": cities},
+           "source": "Travelpayouts / Aviasales + tarifas de Ryanair (vuelos directos)", "cities": cities},
           open(sys.argv[1], "w"), ensure_ascii=False, separators=(",", ":"))
 print(len(cities), "destinos")
