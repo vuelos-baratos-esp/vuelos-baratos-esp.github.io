@@ -1,0 +1,27 @@
+name: Actualizar precios
+on:
+  schedule:
+    - cron: "17 * * * *"   # cada hora
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: precios
+jobs:
+  precios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Descargar precios
+        env:
+          TP_TOKEN: ${{ secrets.TP_TOKEN }}
+        run: python3 scripts/fetch_tp.py data.json
+      - name: Guardar si han cambiado
+        run: |
+          git config user.name "actualizador"
+          git config user.email "actions@users.noreply.github.com"
+          git add data.json
+          git diff --cached --quiet || (git commit -m "Precios $(date -u +%Y-%m-%dT%H:%MZ)" && git push)

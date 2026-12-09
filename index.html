@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vuelos baratos desde Alicante</title>
+<meta name="description" content="Vuelos directos y baratos desde Alicante a toda Europa: elige ida y vuelta, compara todas las aerolíneas y encuentra hotel céntrico. Precios actualizados cada hora.">
+<meta property="og:title" content="Vuelos baratos desde Alicante"><meta property="og:description" content="Elige ida y vuelta y mira los destinos europeos más baratos desde Alicante, actualizados cada hora.">
+<meta name="claude:search" content="Panel animado de vuelos baratos de ida y vuelta desde Alicante a toda Europa en febrero de 2027, con precios reales que se refrescan cada hora. Eliges día de ida y de vuelta en una tira de calendario y ves los destinos agrupados por país y ordenados de más barato a más caro, sobre un mapa con aviones volando. Cada destino trae hoteles céntricos con distancias a lo imprescindible. Parecido a un tablero de salidas de aeropuerto o a un buscador de chollos de vuelos.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: atardecer mediterráneo, ganas de escaparse; directo, con chispa
+   IDEA: el tablero de salidas del aeropuerto de Alicante, con las paletas que giran
+   PICTURE: mapa de Europa a todo lo ancho con rutas que salen de ALC y aviones volando
+   COLOUR and TYPE: arena, mar profundo, coral de puesta de sol; Unbounded + Manrope, cifras en mono
+   LAYOUT: mapa-portada, tira de 28 días, tablero top, países en bloques */
+:root{color-scheme:light dark;--bg:light-dark(#f7efe2,#061d20);--ink:light-dark(#0b2f33,#f3e9d8);--sea:light-dark(#0d4d52,#0f3c40);--card:light-dark(#fffaf2,#0b2a2e);--line:light-dark(#e6d8c2,#1d4448);--mut:light-dark(#5d6f6c,#a9b9b4);--coral:#ff4b2b;--turq:#12b5a5;--sun:#ffb547}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.num{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* HERO */
+.hero{position:relative;background:#062226;color:#f6ecdc;overflow:hidden;min-height:min(78vh,640px);display:grid;align-items:end}
+.hero svg.map{position:absolute;inset:0;width:100%;height:100%}
+.hero .txt{position:relative;padding:clamp(24px,4vw,56px) max(5vw,16px);background:linear-gradient(0deg,#062226 10%,#06222600);pointer-events:none}
+.hero .txt>*{pointer-events:auto}
+.hero h1{font-size:clamp(34px,5.4vw,60px);font-weight:800;max-width:11ch}
+.hero .txt{max-width:none}
+.hero h1 em{font-style:normal;color:var(--sun)}
+.live{display:inline-flex;gap:8px;align-items:center;background:#0f3c40cc;border:1px solid #2b5d60;border-radius:99px;padding:6px 14px;font-size:14px;margin-bottom:14px;backdrop-filter:blur(6px)}
+.dot{width:9px;height:9px;border-radius:50%;background:#3ef0a0;box-shadow:0 0 0 0 #3ef0a0;animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px #3ef0a000}}
+.kpis{display:flex;flex-wrap:wrap;gap:12px 32px;margin-top:18px}
+.kpis b{display:block;font:700 clamp(26px,3.4vw,38px)/1 "JetBrains Mono",monospace;color:#fff}
+.kpis span{font-size:14px;color:#bcd0cb}
+.city-lbl{font:600 11px Manrope,sans-serif;fill:#f6ecdc;paint-order:stroke;stroke:#062226;stroke-width:3px}
+/* DAYS */
+.days-band{background:var(--sea);color:#f6ecdc;position:sticky;top:0;z-index:20;box-shadow:0 6px 18px #0003}
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px max(5vw,16px);scrollbar-width:thin}
+.day{flex:none;scroll-snap-align:center;width:66px;min-height:72px;border-radius:14px;border:1px solid #ffffff26;background:#ffffff10;display:grid;place-items:center;padding:6px 0;transition:transform .2s,background .2s}
+.day small{font-size:12px;opacity:.8}.day b{font:700 20px Unbounded,sans-serif}.day i{font:700 12px "JetBrains Mono",monospace;font-style:normal}
+.day:hover{transform:translateY(-3px)}
+
+.day.we{border-color:#ffb54780}
+.day.sel-o{background:var(--coral);border-color:var(--coral);color:#fff;transform:translateY(-3px) scale(1.05)}
+.day.sel-r{background:var(--sun);border-color:var(--sun);color:#1b1205;transform:translateY(-3px) scale(1.05)}
+.day.mid{background:#ffb54733}.day.dis{opacity:.35;cursor:default;transform:none}
+.picker{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px max(5vw,16px) 0}
+.pk{border:2px solid #ffffff30;background:#ffffff10;border-radius:14px;padding:6px 14px;min-height:48px;text-align:left;display:grid;line-height:1.2}
+.pk small{font-size:12px;opacity:.8}.pk b{font:700 15px Unbounded,sans-serif;white-space:nowrap}
+.pk.o[aria-pressed=true]{border-color:var(--coral);box-shadow:0 0 0 3px #ff4b2b55}.pk.r[aria-pressed=true]{border-color:var(--sun);box-shadow:0 0 0 3px #ffb54755}
+.arr{font-size:20px;opacity:.7}.nts{font-weight:700;background:#ffffff1a;border-radius:99px;padding:4px 12px}
+.picker .ow{background:transparent;color:#f6ecdc;border-color:#ffffff40}.picker .ow[aria-pressed=true]{background:#f6ecdc;color:#0b2f33}
+.hint{font-size:14px;opacity:.85;margin-left:auto}
+.legs{display:grid;gap:4px;font-size:14px}.legs>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;padding:6px 10px;border-radius:10px;background:#12b5a514}
+.legs>div+div{background:#ffb54722}.legs .lg{font-weight:700}
+.offc em{font-style:normal;opacity:.7}
+.mix{background:#8b5cf622;color:light-dark(#6d3fd6,#c4b0ff);font-weight:700;border-radius:99px;padding:1px 8px;white-space:nowrap}
+/* BOARD */
+.board{background:#101413;border-radius:20px;padding:18px;color:#f5e9d3;box-shadow:0 20px 40px #0b2f3330}
+.board h2{font-size:20px;margin-bottom:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.board h2 small{font:600 14px Manrope,sans-serif;color:#9fb2ad}
+.row{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 4px;border-top:1px solid #ffffff14;cursor:pointer}
+.row:hover{background:#ffffff08}
+.flap{display:inline-flex;gap:2px}
+.flap span{display:inline-block;min-width:.78em;text-align:center;background:#1e2423;border-radius:4px;padding:2px 3px;font:700 16px "JetBrains Mono",monospace;color:var(--sun);animation:flip .5s both}
+@keyframes flip{0%{transform:rotateX(90deg);opacity:.2}100%{transform:none;opacity:1}}
+.row .c{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .c small{color:#9fb2ad;font-weight:600;margin-left:6px}
+.row .t{color:#9fb2ad;font-size:14px}
+/* TOOLS */
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:28px 0 8px}
+.tools input[type=search]{flex:1 1 220px;font-size:16px;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.tools label{display:flex;gap:10px;align-items:center;font-weight:600;flex:1 1 260px}
+.tools input[type=range]{flex:1;accent-color:var(--coral);min-height:44px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:10px 16px;min-height:44px;font-weight:700}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.how{font-size:15px;color:var(--mut)}
+.how h2{font-size:clamp(24px,3vw,34px);color:var(--ink);margin-bottom:12px}
+/* COUNTRIES */
+.country{margin-top:44px}
+.ch{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.cc{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:800 14px Unbounded,sans-serif;color:#fff;flex:none}
+.ch h2{font-size:clamp(22px,3vw,32px)}
+.ch .from{margin-left:auto;font-weight:700;color:var(--mut)}.ch .from b{color:var(--coral);font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden;opacity:0;transform:translateY(18px);transition:opacity .5s,transform .5s,box-shadow .2s}
+.card.in{opacity:1;transform:none}
+.card:hover{box-shadow:0 14px 30px #0b2f3322}
+.card .rank{position:absolute;top:14px;right:16px;font:800 13px Unbounded,sans-serif;color:var(--mut)}
+.card h3{font-size:22px;padding-right:2.4em}
+.card .tag{color:var(--mut);font-size:15px;margin-top:-6px}
+.price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.price b{font:700 40px/1 "JetBrains Mono",monospace}
+.delta{font-weight:700;font-size:13px;padding:2px 8px;border-radius:99px}
+.delta.up{background:#ff4b2b22;color:var(--coral)}.delta.dn{background:#12b5a522;color:var(--turq)}
+.meta{font-size:14px;color:var(--mut)}
+.spark{display:flex;align-items:flex-end;gap:2px;height:46px}
+.spark i{flex:1;border-radius:3px 3px 0 0;background:var(--line);cursor:pointer;min-height:3px;transition:background .2s}
+.spark i.on{background:var(--coral)}.spark i.best{background:var(--turq)}.spark i.no{background:transparent;border-bottom:2px dotted var(--line)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border-radius:12px;font-weight:700;text-decoration:none;border:0;font-size:15px}
+.btn.p{background:var(--coral);color:#fff}.btn.s{background:transparent;border:1px solid var(--line)}
+.btn.best{background:#12b5a51f;color:var(--ink)}
+details.h{border-top:1px dashed var(--line);padding-top:8px}
+details.h summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.hotel{padding:10px 0;border-bottom:1px solid var(--line)}
+.hotel:last-child{border:0}
+.hotel b{display:block}.hotel .z{font-size:13px;color:var(--mut)}
+.tier{font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;background:#ffb54733;margin-left:6px;white-space:nowrap}
+.dist{list-style:none;padding:0;margin:6px 0;font-size:14px}
+.dist li{display:flex;justify-content:space-between;gap:10px}.dist li span:last-child{white-space:nowrap;color:var(--mut)}
+.note{font-size:13px;color:var(--mut);background:#ffb54722;padding:6px 10px;border-radius:10px}
+.off{margin-top:14px;font-size:14px;color:var(--mut)}
+.off button{border:1px dashed var(--line);background:none;border-radius:99px;padding:6px 12px;margin:4px 4px 0 0;min-height:36px}
+.empty{padding:40px;text-align:center;color:var(--mut)}
+footer{background:var(--sea);color:#d8e6e2;font-size:14px}
+footer b{color:#fff}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hint{display:none}.picker{gap:6px 8px}.pk{min-height:44px;padding:4px 10px}.nts{font-size:13px}.pk b{font-size:13px}.legs>div{grid-template-columns:minmax(0,1fr) auto}.legs>div .num:nth-child(2){display:none}.hero{min-height:560px}.city-lbl{font-size:10px}.price b{font-size:34px}.row{grid-template-columns:2.6em minmax(0,1fr) auto}.row .t{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.card{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <svg class="map" id="map" preserveAspectRatio="xMaxYMid meet" aria-label="Mapa de rutas desde Alicante"></svg>
+  <div class="txt wrap" style="width:100%">
+    <div class="live"><span class="dot"></span><span id="upd">Cargando precios…</span></div>
+    <h1>Febrero desde Alicante, <em>¿a dónde?</em></h1>
+    <div class="kpis">
+      <div><b id="k1">–</b><span id="k1l">ida y vuelta más barato</span></div>
+      <div><b id="k2">–</b><span>destinos con esas fechas</span></div>
+      <div><b id="k3">–</b><span>países</span></div>
+    </div>
+  </div>
+</header>
+<nav class="days-band" aria-label="Elige fechas de ida y vuelta"><div class="picker"><button class="pk o" id="pkO" aria-pressed="true"></button><span class="arr">→</span><button class="pk r" id="pkR" aria-pressed="false"></button><span class="nts" id="pkN"></span><button class="chip ow" id="ow" aria-pressed="false">Solo ida</button><span class="hint" id="hint"></span></div><div class="days" id="days"></div></nav>
+<main class="band"><div class="wrap">
+  <div class="top">
+    <div class="board" id="board"></div>
+    <div class="how">
+      <h2 id="dayTitle">Elige tu día</h2>
+      <p>En la barra de arriba toca primero el <b>día de ida</b> y luego el de <b>vuelta</b> (puedes volver hasta el 10 de marzo). Todo se reordena por país, de <b>más barato a más caro</b> según el precio total ida + vuelta, 1 adulto, tarifa base. ¿Solo ida? Pulsa «Solo ida».</p>
+      <p>Cada barrita de una tarjeta es un día de salida en febrero, con las mismas noches de viaje: la <b style="color:var(--turq)">turquesa</b> es la combinación más barata, la <b style="color:var(--coral)">coral</b> tus fechas. Tócala para mover el viaje a ese día.</p>
+      <p>Despliega <b>Dónde dormir</b> para ver hoteles céntricos y a cuánto quedan de lo imprescindible.</p>
+    </div>
+  </div>
+  <div class="tools">
+    <input type="search" id="q" placeholder="Busca ciudad o país…" aria-label="Buscar destino">
+    <label>Hasta <span class="num" id="maxv">400+ €</span><input type="range" id="max" min="30" max="400" step="10" value="400" aria-label="Precio máximo"></label>
+    <button class="chip" id="sortBtn" aria-pressed="false">Ver lista sin agrupar</button>
+  </div>
+  <div id="list"></div>
+  <div id="off" class="off"></div>
+</div></main>
+<footer class="band"><div class="wrap">
+  <p><b>De dónde salen los precios.</b> Vuelos directos de todas las aerolíneas que salen de Alicante, encontrados en búsquedas recientes de Aviasales y actualizados cada hora. Cada trayecto se busca por separado, así que la ida y la vuelta pueden ser de compañías distintas. Son precios por persona en euros, sin maleta facturada, y pueden haber cambiado: el precio final es el que veas al reservar.</p>
+  <p><b>Hoteles.</b> Selección de hoteles céntricos y conocidos. Distancias en línea recta, aproximadas.</p>
+  <p><b>Enlaces de afiliado.</b> Si reservas desde esta web podemos recibir una pequeña comisión, sin coste extra para ti. No estamos vinculados a ninguna aerolínea.</p>
+  <p id="src"></p>
+</div></footer>
+<script>
+{
+/* ===== CONFIGURA AQUÍ TUS IDS DE AFILIADO ===== */
+const CFG={
+  marker:'',      // tu marker de Travelpayouts (número). Sin él los enlaces funcionan pero no cobras comisión
+  bookingAid:''   // opcional: tu aid del programa de afiliados de Booking.com
+};
+/* ============================================== */
+const $=s=>document.querySelector(s);
+const ALN={FR:'Ryanair',VY:'Vueling',U2:'easyJet',EC:'easyJet',DS:'easyJet',LS:'Jet2',W6:'Wizz Air',W4:'Wizz Air',W9:'Wizz Air',IB:'Iberia',I2:'Iberia Express',UX:'Air Europa',LH:'Lufthansa',EW:'Eurowings',KL:'KLM',HV:'Transavia',TO:'Transavia',AF:'Air France',BA:'British Airways',SK:'SAS',DY:'Norwegian',D8:'Norwegian',AY:'Finnair',LX:'Swiss',OS:'Austrian',SN:'Brussels Airlines',TP:'TAP',LO:'LOT',BT:'airBaltic',EI:'Aer Lingus',QS:'Smartwings',DE:'Condor',X3:'TUI fly',BY:'TUI',OR:'TUI',TB:'TUI fly',V7:'Volotea',AZ:'ITA Airways',RK:'Ryanair UK',FB:'Bulgaria Air',OU:'Croatia Airlines',RO:'Tarom',H4:'HiSky',BV:'Blue Panorama',NO:'Neos',PC:'Pegasus',TK:'Turkish',A3:'Aegean',FI:'Icelandair',WK:'Edelweiss',GQ:'Sky Express',N0:'Norse',Y4:'Volaris',ZB:'Air Albania',XQ:'SunExpress',HG:'Niki',FHY:'Freebird'};
+const aln=c=>ALN[c]||c||'';
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WD=['dom','lun','mar','mié','jue','vie','sáb'];
+const eur=p=>p.toFixed(2).replace('.',',')+' €';
+const COUNTRY_COL=['#ff4b2b','#12b5a5','#ff8a3d','#2f7fd1','#c2417b','#4a9b3a','#8b5cf6','#d4a20b','#0e7490','#e2557a'];
+let D=null,day=10,ret=14,mode='out',flat=false,q='',max=1e9,ro=null;
+try{const s=JSON.parse(localStorage.getItem('alc-trip'));if(s&&s[0]>=1&&s[0]<=28){day=s[0];ret=s[1]>day&&s[1]<=38?s[1]:null}}catch(e){}
+
+/* mapa */
+const LAND=[[[-9.5,37],[-8.9,36.9],[-6.3,36.8],[-5.6,36],[-4.4,36.7],[-2.1,36.7],[-.7,37.6],[.2,38.8],[-.3,39.5],[.9,40.8],[3.2,41.9],[3.1,43.1],[4.8,43.4],[6.6,43.1],[7.5,43.8],[8.8,44.4],[10.2,43.9],[11,42.4],[12.6,41.4],[14,40.8],[15.6,40],[15.7,38],[16.6,38.9],[17.1,39.4],[18.5,40.1],[18,40.6],[16,41.4],[14,42.6],[12.4,44.2],[12.3,45.3],[13.7,45.6],[15,44.6],[17.5,43],[19.4,41.8],[19.3,40.4],[21,38.6],[22,37],[23,36.5],[24,38],[22.9,40.5],[26,40.8],[28.9,41.2],[28,43],[28.6,44.3],[29.7,45.2],[30.5,46.5],[33,46],[34,46],[34,62],[30,62],[30,60],[28.5,59.5],[24,59.4],[23.4,59.2],[21.5,57.5],[21,56],[21.1,55.3],[19.6,54.4],[18.6,54.4],[16.5,54.5],[14.2,53.9],[12,54.2],[11,54],[10.9,54.5],[10,54.8],[10.2,55.6],[10.6,57.7],[8.6,57.1],[8.1,56.6],[8.6,55.3],[8.6,54],[7,53.5],[5,53.4],[4,51.9],[3,51.3],[1.6,51],[1.6,50.2],[.2,49.7],[-1.3,49.6],[-1.9,48.7],[-4.7,48.4],[-4.3,47.8],[-2.2,47.2],[-1.2,46.2],[-1.4,44.6],[-1.8,43.4],[-3.8,43.5],[-7,43.6],[-8,43.7],[-9.3,43],[-8.9,42],[-8.7,40.5],[-9.5,38.8],[-8.8,38.5],[-8.7,37]],
+[[4.9,62],[5,60.4],[5.6,59],[6,58.1],[7.5,58],[8.7,58.6],[10.4,59.2],[11.2,59.1],[11.7,58.2],[12,57.5],[12.8,56.3],[12.9,55.4],[14.2,55.4],[14.4,56],[16,56.3],[16.6,57.5],[16.5,58.5],[18,59],[18.9,59.8],[17.3,60.7],[17.3,62]],
+[[21,62],[21.4,60.8],[22.9,59.9],[25.5,60.3],[27.9,60.5],[30,61],[30,62]],
+[[-5.7,50.1],[-3,50.7],[0,50.8],[1.4,51.2],[1.7,52.6],[.3,53.1],[.1,53.6],[-1.2,54.6],[-1.6,55.6],[-2.1,56],[-1.8,57.5],[-3,58.6],[-5,58.6],[-6.2,57.5],[-5.6,56.3],[-4.9,55],[-3,54.9],[-3.4,54.2],[-2.9,53.3],[-4.6,53.3],[-4.1,52.3],[-5.2,51.8],[-3.3,51.4],[-4.2,51.2]],
+[[-6,52.2],[-6.4,53.9],[-5.6,54.6],[-6.2,55.2],[-7.6,55.2],[-8.6,54.3],[-10,54.1],[-9.9,53.4],[-9.2,52.6],[-10.4,51.9],[-9.6,51.5],[-8.2,51.8]],
+[[12.4,37.8],[13.4,38.2],[15.6,38.3],[15.1,36.7]],[[8.4,39],[9.6,39.2],[9.8,41],[9.4,43],[8.6,42.6],[8.1,40.6]],
+[[11,55.4],[12.6,55.6],[12.3,56.1],[11.4,55.9]],[[2.4,39.6],[3.4,39.8],[3.2,39.3]],
+[[-12,35.8],[-5.9,35.8],[-2,35.1],[1,36.5],[8,37],[11,37.1],[11,30],[-12,30]]];
+const L0=-11,L1=27.5,A0=35.3,A1=61.2,K=Math.cos(48*Math.PI/180),S=24;
+const P=(lon,lat)=>[((lon-L0)*K*S).toFixed(1),((A1-lat)*S).toFixed(1)];
+const ALC=P(-0.48,38.28);
+function drawMap(){
+  const W=((L1-L0)*K*S).toFixed(0),H=((A1-A0)*S).toFixed(0),m=$('#map');
+  m.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const land=LAND.map(p=>`<polygon points="${p.map(c=>P(c[0],c[1]).join(',')).join(' ')}"/>`).join('');
+  let grid='';for(let lo=-40;lo<=60;lo+=5){const a=P(lo,A1),b=P(lo,A0);grid+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`}
+  for(let la=25;la<=70;la+=5){const a=P(-40,la),b=P(60,la);grid+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`}
+  m.innerHTML=`<defs><radialGradient id="sea" cx="25%" cy="80%" r="90%"><stop offset="0" stop-color="#0f4e53"/><stop offset="1" stop-color="#05191c"/></radialGradient>
+  <linearGradient id="ld" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a5a58"/><stop offset="1" stop-color="#123f40"/></linearGradient>
+  <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb547" stop-opacity=".55"/><stop offset="1" stop-color="#ff4b2b" stop-opacity="0"/></radialGradient>
+  <symbol id="pl" viewBox="-6 -6 12 12"><path d="M6 0 L-3 -1.2 L-5 -4.5 L-6 -4.5 L-4.6 -1 L-6 -.8 L-6 .8 L-4.6 1 L-6 4.5 L-5 4.5 L-3 1.2Z" fill="#fff"/></symbol></defs>
+  <rect x="-3000" y="-3000" width="7000" height="7000" fill="#082a2e"/><rect x="-600" y="-200" width="${+W+800}" height="${+H+400}" fill="url(#sea)"/><g stroke="#ffffff10" stroke-width="1">${grid}</g>
+  <g fill="url(#ld)" stroke="#2c7470" stroke-width="1.2" stroke-linejoin="round">${land}</g>
+  <circle cx="${ALC[0]}" cy="${ALC[1]}" r="120" fill="url(#sun)"/><g id="routes"></g>
+  <circle cx="${ALC[0]}" cy="${ALC[1]}" r="7" fill="#ff4b2b" stroke="#fff" stroke-width="2.5"/>
+  <text class="city-lbl" x="${+ALC[0]+12}" y="${+ALC[1]+16}" style="font-size:14px;font-weight:700">ALICANTE</text>`;
+}
+function arc(c){const b=P(c.lon,c.lat),mx=(+ALC[0]+ +b[0])/2,my=(+ALC[1]+ +b[1])/2,dx=b[0]-ALC[0],dy=b[1]-ALC[1];
+  return {b,d:`M${ALC[0]},${ALC[1]} Q${(mx-dy*.22).toFixed(1)},${(my+dx*.22).toFixed(1)} ${b[0]},${b[1]}`}}
+function col(p,lo,hi){const t=hi>lo?Math.min(1,(p-lo)/(hi-lo)):0;const a=[18,181,165],b=[255,75,43];return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')})`}
+
+const dateOf=d=>new Date(2027,d>28?2:1,d>28?d-28:d);
+const lbl=d=>`${WD[dateOf(d).getDay()]} ${d>28?d-28:d} ${d>28?'mar':'feb'}`;
+const iso=d=>`2027-${d>28?'03':'02'}-${String(d>28?d-28:d).padStart(2,'0')}`;
+const yymmdd=d=>iso(d).slice(2).replace(/-/g,'');
+const nights=()=>ret?ret-day:0;
+function trip(c,o,r){const f=c.days[o];if(!f)return null;if(r==null)return {f,r:null,t:f.p};const b=(c.ret||{})[r];if(!b)return null;return {f,r:b,t:f.p+b.p}}
+function todays(){return D.cities.map(c=>{const x=trip(c,day,ret);return x&&Object.assign(x,{c})}).filter(Boolean).sort((a,b)=>a.t-b.t)}
+function routes(){
+  const t=todays(),lo=t.length?t[0].t:0,hi=t.length?t[Math.min(t.length-1,Math.floor(t.length*.85))].t:1;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const placed=[];const fits=(x,y)=>{if(placed.some(q=>Math.abs(q[0]-x)<110&&Math.abs(q[1]-y)<18))return false;placed.push([x,y]);return true};
+  $('#routes').innerHTML=t.map((x,i)=>{const c=x.c,a=arc(c),k=col(x.t,lo,hi),top=i<8,lab=i<12&&fits(+a.b[0],+a.b[1]);
+    return `<path d="${a.d}" fill="none" stroke="${k}" stroke-width="${top?2.4:1.2}" stroke-opacity="${top?.95:.55}" stroke-dasharray="4 5"><animate attributeName="stroke-dashoffset" from="90" to="0" dur="3s" repeatCount="indefinite"/></path>
+    <circle cx="${a.b[0]}" cy="${a.b[1]}" r="${top?5:3.2}" fill="${k}" stroke="#062226" stroke-width="1.5"/>
+    ${lab?`<text class="city-lbl" x="${+a.b[0]+8}" y="${+a.b[1]-6}">${esc(c.city)} · ${Math.round(x.t)}€</text>`:''}
+    ${top&&!reduce?`<use href="#pl" width="16" height="16" x="-8" y="-8"><animateMotion dur="${5+i*.7}s" repeatCount="indefinite" rotate="auto" path="${a.d}"/></use>`:''}`}).join('');
+}
+function daysStrip(){
+  const mo={},mr={};for(const c of D.cities){for(const d in c.days){const p=c.days[d].p;if(!(d in mo)||p<mo[d])mo[d]=p}for(const d in (c.ret||{})){const p=c.ret[d].p;if(!(d in mr)||p<mr[d])mr[d]=p}}
+  $('#days').innerHTML=Array.from({length:38},(_,i)=>{const d=i+1,w=dateOf(d).getDay(),m=mode=='out'?mo[d]:mr[d],dis=mode=='out'?d>28:d<=day;
+    const cls=['day',w==5||w==6||w==0?'we':'',d==day?'sel-o':'',d==ret?'sel-r':'',ret&&d>day&&d<ret?'mid':'',dis?'dis':''].join(' ');
+    return `<button class="${cls}" data-d="${d}" ${dis?'disabled':''} aria-label="${lbl(d)}"><small>${WD[w]}${d>28?' · mar':''}</small><b>${d>28?d-28:d}</b><i>${m!=null&&!dis?Math.round(m)+'€':'–'}</i></button>`}).join('');
+  $('#pkO').innerHTML=`<small>Ida</small><b>${lbl(day)}</b>`;$('#pkR').innerHTML=`<small>Vuelta</small><b>${ret?lbl(ret):'sin vuelta'}</b>`;
+  $('#pkO').setAttribute('aria-pressed',mode=='out');$('#pkR').setAttribute('aria-pressed',mode=='ret');
+  $('#pkN').textContent=ret?`${nights()} noche${nights()>1?'s':''}`:'solo ida';$('#ow').setAttribute('aria-pressed',!ret);
+  $('#hint').textContent=mode=='out'?'Toca el día de salida':'Ahora toca el día de vuelta';
+}
+function flap(txt){return `<span class="flap">${[...txt].map((ch,i)=>`<span style="animation-delay:${i*45}ms">${ch==' '?'&nbsp;':esc(ch)}</span>`).join('')}</span>`}
+function board(){
+  const t=todays().slice(0,8);
+  $('#board').innerHTML=`<h2>${ret?'Ida y vuelta más baratas':'Salidas más baratas'} <small>${lbl(day)}${ret?' → '+lbl(ret):''}</small></h2>`+(t.length?t.map(x=>
+    `<div class="row" data-go="${esc(x.c.k)}" role="button" tabindex="0"><span class="num" style="color:#9fb2ad">${esc(x.f.dep)}</span><span class="c">${esc(x.c.city)}<small>${esc(x.c.country)}</small></span><span class="t num">${esc(aln(x.f.al))}${x.r&&x.r.al!=x.f.al?' + '+esc(aln(x.r.al)):''}</span>${flap(Math.round(x.t)+'€')}</div>`).join(''):'<p>Ningún destino tiene vuelo directo esos dos días. Prueba otras fechas.</p>');
+}
+function card(x,rank){
+  const c=x.c,f=x.f,r=x.r,n=nights();
+  const vals=Array.from({length:28},(_,i)=>{const y=trip(c,i+1,ret?i+1+n:null);return y?y.t:null}),ok=vals.filter(v=>v!=null),mx=Math.max(...ok),mn=Math.min(...ok),bd=vals.indexOf(mn)+1;
+  const spark=vals.map((v,i)=>`<i data-shift="${i+1}" class="${v==null?'no':(i+1==day?'on':(v==mn?'best':''))}" style="height:${v==null?3:Math.max(10,v/mx*100)}%" title="Salida ${i+1} feb${ret?`, ${n} noches`:''}: ${v==null?'sin vuelo':eur(v)}"></i>`).join('');
+  const dOut=f.pp!=null?f.p-f.pp:0,dRet=r&&r.pp!=null?r.p-r.pp:0,dd=dOut+dRet;
+  const dl=Math.abs(dd)>.009?`<span class="delta ${dd>0?'up':'dn'}">${dd>0?'▲ sube':'▼ baja'} ${eur(Math.abs(dd))}</span>`:'';
+    const ddmm=d=>{const x=iso(d);return x.slice(8,10)+x.slice(5,7)};
+  const dest=c.q||f.ap;
+  const rk=`https://www.aviasales.es/search/ALC${ddmm(day)}${esc(dest)}${r?ddmm(ret):''}1${CFG.marker?'?marker='+encodeURIComponent(CFG.marker):''}`;
+  const hotels=c.hotels.map(h=>`<div class="hotel"><b>${esc(h.n)}<span class="tier">${esc(h.t)}</span></b><span class="z">${esc(h.z)}</span>
+    <ul class="dist">${c.sights.map((s,i)=>`<li><span>${esc(s)}</span><span>${h.d[i]<3?`${h.d[i].toFixed(1).replace('.',',')} km · ${Math.max(1,Math.round(h.d[i]*13))} min a pie`:`${Math.round(h.d[i])} km · transporte`}</span></li>`).join('')}</ul>
+    <a class="btn s" href="https://www.booking.com/searchresults.es.html?ss=${encodeURIComponent(h.n+' '+c.city)}&checkin=${iso(day)}&checkout=${iso(ret||day+1)}${CFG.bookingAid?'&aid='+encodeURIComponent(CFG.bookingAid):''}" target="_blank" rel="noopener sponsored">Ver en Booking${ret?` · ${n} noche${n>1?'s':''}`:''}</a></div>`).join('');
+  return `<article class="card" id="c-${esc(c.k)}"><span class="rank">#${rank}</span><h3>${esc(c.city)}</h3><div class="tag">${esc(c.tag)}</div>
+  <div class="price"><b class="num" data-p="${x.t}">${eur(x.t)}</b>${r?'<span class="meta">ida y vuelta</span>':''}${dl}</div>
+  <div class="legs"><div><span class="lg">Ida · ${lbl(day)} · ${esc(aln(f.al))}</span><span class="num">${esc(f.dep)} → ${esc(f.arr)}</span><span class="num">${eur(f.p)}</span></div>
+  ${r?`<div><span class="lg">Vuelta · ${lbl(ret)} · ${esc(aln(r.al))}</span><span class="num">${esc(r.dep)} → ${esc(r.arr)}</span><span class="num">${eur(r.p)}</span></div>`:''}</div>
+  <div class="meta">Directo · ${esc(f.fn)} · llega a ${esc(f.ap)}${r&&r.ap!=f.ap?` · vuelta desde ${esc(r.ap)}`:''}${r&&r.al!=f.al?' · <span class="mix">combina aerolíneas</span>':''}</div>
+  ${c.note?`<div class="note">${esc(c.note)}</div>`:''}
+  <div class="spark" aria-label="Precio total según el día de salida">${spark}</div>
+  <div class="acts"><a class="btn p" href="${rk}" target="_blank" rel="noopener sponsored">Ver y reservar</a>
+  ${bd!=day&&bd>0?`<button class="btn best" data-shift="${bd}">Más barato saliendo el ${bd}: ${Math.round(mn)}€</button>`:''}</div>
+  <details class="h"><summary>Dónde dormir y qué ver</summary>${hotels}</details></article>`;
+}
+function list(){
+  const all=todays(),qq=q.trim().toLowerCase();
+  const t=all.filter(x=>x.t<=max&&(!qq||(x.c.city+' '+x.c.country).toLowerCase().includes(qq)));
+  const rk=new Map(all.map((x,i)=>[x.c.k,i+1]));
+  let h='';
+  if(!t.length)h='<div class="empty">Ningún destino cumple el filtro con esas fechas. Sube el precio máximo o prueba otros días.</div>';
+  else if(flat)h=`<div class="grid">${t.map(x=>card(x,rk.get(x.c.k))).join('')}</div>`;
+  else{const g=new Map();for(const x of t){if(!g.has(x.c.country))g.set(x.c.country,[]);g.get(x.c.country).push(x)}
+    h=[...g.entries()].map(([n,xs],i)=>`<section class="country"><div class="ch"><span class="cc" style="background:${COUNTRY_COL[i%COUNTRY_COL.length]}">${esc(xs[0].c.cc.toUpperCase())}</span><h2>${esc(n)}</h2><span class="from">${xs.length} destino${xs.length>1?'s':''} · desde <b class="num">${eur(xs[0].t)}</b></span></div><div class="grid">${xs.map(x=>card(x,rk.get(x.c.k))).join('')}</div></section>`).join('')}
+  $('#list').innerHTML=h;
+  const off=D.cities.filter(c=>!trip(c,day,ret)&&(!qq||(c.city+' '+c.country).toLowerCase().includes(qq)));
+  $('#off').innerHTML=off.length?`Sin vuelo directo ${ret?'en esas fechas':'el '+day}: `+off.map(c=>{const why=!c.days[day]?'no sale ese día':'no vuelve ese día';return `<span class="offc">${esc(c.city)} <em>(${why})</em></span>`}).join(' · '):'';
+  if(ro)ro.disconnect();ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target)}}),{rootMargin:'0px 0px -5% 0px'});
+  document.querySelectorAll('.card').forEach((el,i)=>{el.style.transitionDelay=Math.min(i%6,5)*50+'ms';ro.observe(el)});
+  countUp();
+}
+function countUp(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.price b[data-p]').forEach(el=>{const to=+el.dataset.p,t0=performance.now();
+    const step=t=>{const k=Math.min(1,(t-t0)/700);el.textContent=eur(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
+function kpis(){const t=todays();
+  $('#k1').textContent=t.length?eur(t[0].t):'–';$('#k1l').textContent=ret?'ida y vuelta más barato':'vuelo más barato del día';$('#k2').textContent=t.length;$('#k3').textContent=new Set(t.map(x=>x.c.country)).size;
+  const L=lbl(day);$('#dayTitle').textContent=(ret?`${L} → ${lbl(ret)}`:L[0].toUpperCase()+L.slice(1))+(t.length?`: ${t[0].c.city} por ${Math.round(t[0].t)} €`:'');}
+function save(){try{localStorage.setItem('alc-trip',JSON.stringify([day,ret]))}catch(e){}}
+function render(){daysStrip();kpis();board();routes();list()}
+function pick(d){d=+d;
+  if(mode=='out'){if(d>28)return;const n=nights();day=d;if(ret!=null){ret=d+Math.max(1,n);if(ret>38)ret=38}mode='ret'}
+  else{if(d<=day)return;ret=d;mode='out'}
+  save();render();const b=document.querySelector(`.day[data-d="${mode=='ret'?(ret||day+1):day}"]`);if(b)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}
+function shift(d){const n=nights();day=+d;if(ret!=null)ret=Math.min(38,day+n);mode='out';save();render();
+  const b=document.querySelector(`.day[data-d="${day}"]`);if(b)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}
+function ago(iso){const m=Math.max(0,Math.round((Date.now()-new Date(iso))/60000));return m<60?`hace ${m} min`:`hace ${Math.round(m/60)} h`}
+
+document.addEventListener('click',e=>{
+  const d=e.target.closest('.day[data-d]');if(d){pick(d.dataset.d);return}
+  const sh=e.target.closest('[data-shift]');if(sh){shift(sh.dataset.shift);return}
+  if(e.target.closest('#pkO')){mode='out';daysStrip();return}
+  if(e.target.closest('#pkR')){mode='ret';if(ret==null)ret=Math.min(38,day+3);save();render();return}
+  if(e.target.closest('#ow')){if(ret==null){ret=Math.min(38,day+3)}else{ret=null;mode='out'}save();render();return}
+  const r=e.target.closest('[data-go]');if(r){const el=document.getElementById('c-'+r.dataset.go);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.animate?.([{boxShadow:'0 0 0 4px #ff4b2b'},{boxShadow:'0 0 0 0 #ff4b2b00'}],{duration:1600})}}
+});
+document.addEventListener('keydown',e=>{if(e.target.matches('[data-go]')&&(e.key=='Enter'||e.key==' ')){e.preventDefault();e.target.click()}
+});
+$('#q').addEventListener('input',e=>{q=e.target.value;list()});
+$('#max').addEventListener('input',e=>{max=+e.target.value;$('#maxv').textContent=max>=400?'400+ €':max+' €';if(max>=400)max=1e9;list()});
+$('#sortBtn').addEventListener('click',e=>{flat=!flat;e.target.setAttribute('aria-pressed',flat);e.target.textContent=flat?'Agrupar por países':'Ver lista sin agrupar';list()});
+
+const fitMap=()=>$('#map').setAttribute('preserveAspectRatio',innerWidth<700?'xMidYMin meet':'xMaxYMid meet');fitMap();addEventListener('resize',fitMap);
+drawMap();
+fetch('data.json?v='+Date.now()).then(r=>r.json()).then(j=>{D=j;
+  const u=()=>{$('#upd').textContent=`Precios actualizados ${ago(D.updated)}`};u();setInterval(u,60000);
+  $('#src').textContent=`Última consulta: ${new Date(D.updated).toLocaleString('es-ES',{dateStyle:'long',timeStyle:'short'})} · Fuente: ${D.source} · ${D.cities.length} destinos en Europa.`;
+  render();setTimeout(()=>document.querySelector(`.day[data-d="${day}"]`)?.scrollIntoView({inline:'center',block:'nearest'}),50);
+}).catch(()=>{$('#upd').textContent='No se pudieron cargar los precios';$('#list').innerHTML='<div class="empty">No se pudo cargar data.json. Recarga la página.</div>'});
+}
+</script>
+</body>
+</html>
