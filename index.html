@@ -6,7 +6,7 @@
 <title>Vuelos baratos desde Alicante</title>
 <meta name="description" content="Vuelos directos y baratos desde Alicante a toda Europa: elige ida y vuelta, compara todas las aerolíneas y encuentra hotel céntrico. Precios actualizados cada hora.">
 <meta property="og:title" content="Vuelos baratos desde Alicante"><meta property="og:description" content="Elige ida y vuelta y mira los destinos europeos más baratos desde Alicante, actualizados cada hora.">
-<meta name="claude:search" content="Panel animado de vuelos baratos de ida y vuelta desde Alicante a toda Europa en febrero de 2027, con precios reales que se refrescan cada hora. Eliges día de ida y de vuelta en una tira de calendario y ves los destinos agrupados por país y ordenados de más barato a más caro, sobre un mapa con aviones volando. Cada destino trae hoteles céntricos con distancias a lo imprescindible. Parecido a un tablero de salidas de aeropuerto o a un buscador de chollos de vuelos.">
+<meta name="claude:search" content="Panel animado de vuelos baratos de ida y vuelta desde Alicante a toda Europa durante todo el año, con precios reales que se refrescan cada hora. Eliges día de ida y de vuelta en una tira de calendario y ves los destinos agrupados por país y ordenados de más barato a más caro, sobre un mapa con aviones volando. Cada destino trae hoteles céntricos con distancias a lo imprescindible. Parecido a un tablero de salidas de aeropuerto o a un buscador de chollos de vuelos.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -61,6 +61,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hint{font-size:14px;opacity:.85;margin-left:auto}
 .legs{display:grid;gap:4px;font-size:14px}.legs>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;padding:6px 10px;border-radius:10px;background:#12b5a514}
 .legs>div+div{background:#ffb54722}.legs .lg{font-weight:700}
+.months{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px) 0;scrollbar-width:none}
+.mo{flex:none;border:1px solid #ffffff30;background:transparent;color:#f6ecdc;border-radius:99px;padding:6px 14px;min-height:36px;font-weight:700;text-transform:capitalize}
+.mo[aria-pressed=true]{background:#f6ecdc;color:#0b2f33}
 .offc em{font-style:normal;opacity:.7}
 .mix{background:#8b5cf622;color:light-dark(#6d3fd6,#c4b0ff);font-weight:700;border-radius:99px;padding:1px 8px;white-space:nowrap}
 /* BOARD */
@@ -133,7 +136,7 @@ footer b{color:#fff}
   <svg class="map" id="map" preserveAspectRatio="xMaxYMid meet" aria-label="Mapa de rutas desde Alicante"></svg>
   <div class="txt wrap" style="width:100%">
     <div class="live"><span class="dot"></span><span id="upd">Cargando precios…</span></div>
-    <h1>Febrero desde Alicante, <em>¿a dónde?</em></h1>
+    <h1>Vuela desde Alicante, <em>¿a dónde?</em></h1>
     <div class="kpis">
       <div><b id="k1">–</b><span id="k1l">ida y vuelta más barato</span></div>
       <div><b id="k2">–</b><span>destinos con esas fechas</span></div>
@@ -141,14 +144,14 @@ footer b{color:#fff}
     </div>
   </div>
 </header>
-<nav class="days-band" aria-label="Elige fechas de ida y vuelta"><div class="picker"><button class="pk o" id="pkO" aria-pressed="true"></button><span class="arr">→</span><button class="pk r" id="pkR" aria-pressed="false"></button><span class="nts" id="pkN"></span><button class="chip ow" id="ow" aria-pressed="false">Solo ida</button><span class="hint" id="hint"></span></div><div class="days" id="days"></div></nav>
+<nav class="days-band" aria-label="Elige fechas de ida y vuelta"><div class="picker"><button class="pk o" id="pkO" aria-pressed="true"></button><span class="arr">→</span><button class="pk r" id="pkR" aria-pressed="false"></button><span class="nts" id="pkN"></span><button class="chip ow" id="ow" aria-pressed="false">Solo ida</button><span class="hint" id="hint"></span></div><div class="months" id="months"></div><div class="days" id="days"></div></nav>
 <main class="band"><div class="wrap">
   <div class="top">
     <div class="board" id="board"></div>
     <div class="how">
       <h2 id="dayTitle">Elige tu día</h2>
-      <p>En la barra de arriba toca primero el <b>día de ida</b> y luego el de <b>vuelta</b> (puedes volver hasta el 10 de marzo). Todo se reordena por país, de <b>más barato a más caro</b> según el precio total ida + vuelta, 1 adulto, tarifa base. ¿Solo ida? Pulsa «Solo ida».</p>
-      <p>Cada barrita de una tarjeta es un día de salida en febrero, con las mismas noches de viaje: la <b style="color:var(--turq)">turquesa</b> es la combinación más barata, la <b style="color:var(--coral)">coral</b> tus fechas. Tócala para mover el viaje a ese día.</p>
+      <p>En la barra de arriba toca primero el <b>día de ida</b> y luego el de <b>vuelta</b> (cualquier día de los próximos 12 meses; elige el mes en las pestañas). Todo se reordena por país, de <b>más barato a más caro</b> según el precio total ida + vuelta, 1 adulto, tarifa base. ¿Solo ida? Pulsa «Solo ida».</p>
+      <p>Cada barrita de una tarjeta es un día de salida de ese mes, con las mismas noches de viaje: la <b style="color:var(--turq)">turquesa</b> es la combinación más barata, la <b style="color:var(--coral)">coral</b> tus fechas. Tócala para mover el viaje a ese día.</p>
       <p>Despliega <b>Dónde dormir</b> para ver hoteles céntricos y a cuánto quedan de lo imprescindible.</p>
     </div>
   </div>
@@ -181,8 +184,9 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const WD=['dom','lun','mar','mié','jue','vie','sáb'];
 const eur=p=>p.toFixed(2).replace('.',',')+' €';
 const COUNTRY_COL=['#ff4b2b','#12b5a5','#ff8a3d','#2f7fd1','#c2417b','#4a9b3a','#8b5cf6','#d4a20b','#0e7490','#e2557a'];
-let D=null,day=10,ret=14,mode='out',flat=false,q='',max=1e9,ro=null;
-try{const s=JSON.parse(localStorage.getItem('alc-trip'));if(s&&s[0]>=1&&s[0]<=28){day=s[0];ret=s[1]>day&&s[1]<=38?s[1]:null}}catch(e){}
+let D=null,IDX=null,day=null,ret=null,view=null,mode='out',flat=false,q='',max=1e9,ro=null;
+try{const s=JSON.parse(localStorage.getItem('alc-trip2'));if(s&&/^\d{4}-\d\d-\d\d$/.test(s[0])){day=s[0];ret=s[1]&&/^\d{4}-\d\d-\d\d$/.test(s[1])?s[1]:null}}catch(e){}
+if(!day){const t=new Date();t.setDate(t.getDate()+14);day=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;const r=new Date(t);r.setDate(r.getDate()+4);ret=`${r.getFullYear()}-${String(r.getMonth()+1).padStart(2,'0')}-${String(r.getDate()).padStart(2,'0')}`}
 
 /* mapa */
 const LAND=[[[-9.5,37],[-8.9,36.9],[-6.3,36.8],[-5.6,36],[-4.4,36.7],[-2.1,36.7],[-.7,37.6],[.2,38.8],[-.3,39.5],[.9,40.8],[3.2,41.9],[3.1,43.1],[4.8,43.4],[6.6,43.1],[7.5,43.8],[8.8,44.4],[10.2,43.9],[11,42.4],[12.6,41.4],[14,40.8],[15.6,40],[15.7,38],[16.6,38.9],[17.1,39.4],[18.5,40.1],[18,40.6],[16,41.4],[14,42.6],[12.4,44.2],[12.3,45.3],[13.7,45.6],[15,44.6],[17.5,43],[19.4,41.8],[19.3,40.4],[21,38.6],[22,37],[23,36.5],[24,38],[22.9,40.5],[26,40.8],[28.9,41.2],[28,43],[28.6,44.3],[29.7,45.2],[30.5,46.5],[33,46],[34,46],[34,62],[30,62],[30,60],[28.5,59.5],[24,59.4],[23.4,59.2],[21.5,57.5],[21,56],[21.1,55.3],[19.6,54.4],[18.6,54.4],[16.5,54.5],[14.2,53.9],[12,54.2],[11,54],[10.9,54.5],[10,54.8],[10.2,55.6],[10.6,57.7],[8.6,57.1],[8.1,56.6],[8.6,55.3],[8.6,54],[7,53.5],[5,53.4],[4,51.9],[3,51.3],[1.6,51],[1.6,50.2],[.2,49.7],[-1.3,49.6],[-1.9,48.7],[-4.7,48.4],[-4.3,47.8],[-2.2,47.2],[-1.2,46.2],[-1.4,44.6],[-1.8,43.4],[-3.8,43.5],[-7,43.6],[-8,43.7],[-9.3,43],[-8.9,42],[-8.7,40.5],[-9.5,38.8],[-8.8,38.5],[-8.7,37]],
@@ -216,12 +220,22 @@ function arc(c){const b=P(c.lon,c.lat),mx=(+ALC[0]+ +b[0])/2,my=(+ALC[1]+ +b[1])
   return {b,d:`M${ALC[0]},${ALC[1]} Q${(mx-dy*.22).toFixed(1)},${(my+dx*.22).toFixed(1)} ${b[0]},${b[1]}`}}
 function col(p,lo,hi){const t=hi>lo?Math.min(1,(p-lo)/(hi-lo)):0;const a=[18,181,165],b=[255,75,43];return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')})`}
 
-const dateOf=d=>new Date(2027,d>28?2:1,d>28?d-28:d);
-const lbl=d=>`${WD[dateOf(d).getDay()]} ${d>28?d-28:d} ${d>28?'mar':'feb'}`;
-const iso=d=>`2027-${d>28?'03':'02'}-${String(d>28?d-28:d).padStart(2,'0')}`;
-const yymmdd=d=>iso(d).slice(2).replace(/-/g,'');
-const nights=()=>ret?ret-day:0;
-function trip(c,o,r){const f=c.days[o];if(!f)return null;if(r==null)return {f,r:null,t:f.p};const b=(c.ret||{})[r];if(!b)return null;return {f,r:b,t:f.p+b.p}}
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const pad=n=>String(n).padStart(2,'0');
+const toISO=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const dOf=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=dOf(s);d.setDate(d.getDate()+n);return toISO(d)};
+const diff=(a,b)=>Math.round((dOf(b)-dOf(a))/864e5);
+const TODAY=toISO(new Date());
+const lbl=s=>{const d=dOf(s);return `${WD[d.getDay()]} ${d.getDate()} ${MES[d.getMonth()]}`};
+const mlbl=m=>{const [y,mm]=m.split('-').map(Number);return MES[mm-1]+(y!=new Date().getFullYear()?' '+String(y).slice(2):'')};
+const M={},loading={};
+const nights=()=>ret?diff(day,ret):0;
+function load(m){if(M[m]||loading[m]||!IDX.months[m])return Promise.resolve();loading[m]=fetch(`data/${m}.json?v=${encodeURIComponent(IDX.months[m])}`).then(r=>r.json()).then(j=>{M[m]=j}).catch(()=>{M[m]={out:{},ret:{}}});return loading[m]}
+const nextM=m=>{const [y,mm]=m.split('-').map(Number);return mm==12?`${y+1}-01`:`${y}-${pad(mm+1)}`};
+function ensure(){const ms=new Set([day.slice(0,7),nextM(day.slice(0,7)),view]);if(ret)ms.add(ret.slice(0,7));return Promise.all([...ms].map(load))}
+function leg(k,s,dir){const m=M[s.slice(0,7)];return m&&m[dir][k]?m[dir][k][String(+s.slice(8))]:null}
+function trip(c,o,r){const f=leg(c.k,o,'out');if(!f)return null;if(!r)return {f,r:null,t:f.p};const b=leg(c.k,r,'ret');if(!b)return null;return {f,r:b,t:f.p+b.p}}
 function todays(){return D.cities.map(c=>{const x=trip(c,day,ret);return x&&Object.assign(x,{c})}).filter(Boolean).sort((a,b)=>a.t-b.t)}
 function routes(){
   const t=todays(),lo=t.length?t[0].t:0,hi=t.length?t[Math.min(t.length-1,Math.floor(t.length*.85))].t:1;
@@ -234,10 +248,12 @@ function routes(){
     ${top&&!reduce?`<use href="#pl" width="16" height="16" x="-8" y="-8"><animateMotion dur="${5+i*.7}s" repeatCount="indefinite" rotate="auto" path="${a.d}"/></use>`:''}`}).join('');
 }
 function daysStrip(){
-  const mo={},mr={};for(const c of D.cities){for(const d in c.days){const p=c.days[d].p;if(!(d in mo)||p<mo[d])mo[d]=p}for(const d in (c.ret||{})){const p=c.ret[d].p;if(!(d in mr)||p<mr[d])mr[d]=p}}
-  $('#days').innerHTML=Array.from({length:38},(_,i)=>{const d=i+1,w=dateOf(d).getDay(),m=mode=='out'?mo[d]:mr[d],dis=mode=='out'?d>28:d<=day;
-    const cls=['day',w==5||w==6||w==0?'we':'',d==day?'sel-o':'',d==ret?'sel-r':'',ret&&d>day&&d<ret?'mid':'',dis?'dis':''].join(' ');
-    return `<button class="${cls}" data-d="${d}" ${dis?'disabled':''} aria-label="${lbl(d)}"><small>${WD[w]}${d>28?' · mar':''}</small><b>${d>28?d-28:d}</b><i>${m!=null&&!dis?Math.round(m)+'€':'–'}</i></button>`}).join('');
+  $('#months').innerHTML=Object.keys(IDX.months).map(m=>`<button class="mo" data-m="${m}" aria-pressed="${m==view}">${mlbl(m)}</button>`).join('');
+  const [y,mm]=view.split('-').map(Number),n=new Date(y,mm,0).getDate(),data=M[view],dir=mode=='out'?'out':'ret',mins={};
+  if(data)for(const k in data[dir])for(const d in data[dir][k]){const p=data[dir][k][d].p;if(!(d in mins)||p<mins[d])mins[d]=p}
+  $('#days').innerHTML=Array.from({length:n},(_,i)=>{const s=`${view}-${pad(i+1)}`,w=dOf(s).getDay(),m=mins[i+1],dis=s<TODAY||(mode=='ret'&&s<=day)||(mode=='ret'&&diff(day,s)>30);
+    const cls=['day',w==5||w==6||w==0?'we':'',s==day?'sel-o':'',s==ret?'sel-r':'',ret&&s>day&&s<ret?'mid':'',dis?'dis':''].join(' ');
+    return `<button class="${cls}" data-d="${s}" ${dis?'disabled':''} aria-label="${lbl(s)}"><small>${WD[w]}</small><b>${i+1}</b><i>${!data?'…':(m!=null&&!dis?Math.round(m)+'€':'–')}</i></button>`}).join('');
   $('#pkO').innerHTML=`<small>Ida</small><b>${lbl(day)}</b>`;$('#pkR').innerHTML=`<small>Vuelta</small><b>${ret?lbl(ret):'sin vuelta'}</b>`;
   $('#pkO').setAttribute('aria-pressed',mode=='out');$('#pkR').setAttribute('aria-pressed',mode=='ret');
   $('#pkN').textContent=ret?`${nights()} noche${nights()>1?'s':''}`:'solo ida';$('#ow').setAttribute('aria-pressed',!ret);
@@ -247,29 +263,29 @@ function flap(txt){return `<span class="flap">${[...txt].map((ch,i)=>`<span styl
 function board(){
   const t=todays().slice(0,8);
   $('#board').innerHTML=`<h2>${ret?'Ida y vuelta más baratas':'Salidas más baratas'} <small>${lbl(day)}${ret?' → '+lbl(ret):''}</small></h2>`+(t.length?t.map(x=>
-    `<div class="row" data-go="${esc(x.c.k)}" role="button" tabindex="0"><span class="num" style="color:#9fb2ad">${esc(x.f.dep)}</span><span class="c">${esc(x.c.city)}<small>${esc(x.c.country)}</small></span><span class="t num">${esc(aln(x.f.al))}${x.r&&x.r.al!=x.f.al?' + '+esc(aln(x.r.al)):''}</span>${flap(Math.round(x.t)+'€')}</div>`).join(''):'<p>Ningún destino tiene vuelo directo esos dos días. Prueba otras fechas.</p>');
+    `<div class="row" data-go="${esc(x.c.k)}" role="button" tabindex="0"><span class="num" style="color:#9fb2ad">${esc(x.f.dep)}</span><span class="c">${esc(x.c.city)}<small>${esc(x.c.country)}</small></span><span class="t num">${esc(aln(x.f.al))}${x.r&&x.r.al!=x.f.al?' + '+esc(aln(x.r.al)):''}</span>${flap(Math.round(x.t)+'€')}</div>`).join(''):'<p>Ningún destino tiene vuelo directo esas fechas. Prueba otros días.</p>');
 }
 function card(x,rank){
-  const c=x.c,f=x.f,r=x.r,n=nights();
-  const vals=Array.from({length:28},(_,i)=>{const y=trip(c,i+1,ret?i+1+n:null);return y?y.t:null}),ok=vals.filter(v=>v!=null),mx=Math.max(...ok),mn=Math.min(...ok),bd=vals.indexOf(mn)+1;
-  const spark=vals.map((v,i)=>`<i data-shift="${i+1}" class="${v==null?'no':(i+1==day?'on':(v==mn?'best':''))}" style="height:${v==null?3:Math.max(10,v/mx*100)}%" title="Salida ${i+1} feb${ret?`, ${n} noches`:''}: ${v==null?'sin vuelo':eur(v)}"></i>`).join('');
-  const dOut=f.pp!=null?f.p-f.pp:0,dRet=r&&r.pp!=null?r.p-r.pp:0,dd=dOut+dRet;
+  const c=x.c,f=x.f,r=x.r,n=nights(),vm=day.slice(0,7),[y,mm]=vm.split('-').map(Number),nd=new Date(y,mm,0).getDate();
+  const ds=Array.from({length:nd},(_,i)=>`${vm}-${pad(i+1)}`);
+  const vals=ds.map(s=>{if(s<TODAY)return null;const z=trip(c,s,ret?addD(s,n):null);return z?z.t:null}),ok=vals.filter(v=>v!=null),mx=Math.max(...ok),mn=Math.min(...ok),bd=ds[vals.indexOf(mn)];
+  const spark=vals.map((v,i)=>`<i data-shift="${ds[i]}" class="${v==null?'no':(ds[i]==day?'on':(v==mn?'best':''))}" style="height:${v==null?3:Math.max(10,v/mx*100)}%" title="Salida ${lbl(ds[i])}${ret?`, ${n} noches`:''}: ${v==null?'sin vuelo':eur(v)}"></i>`).join('');
+  const dd=(f.pp!=null?f.p-f.pp:0)+(r&&r.pp!=null?r.p-r.pp:0);
   const dl=Math.abs(dd)>.009?`<span class="delta ${dd>0?'up':'dn'}">${dd>0?'▲ sube':'▼ baja'} ${eur(Math.abs(dd))}</span>`:'';
-    const ddmm=d=>{const x=iso(d);return x.slice(8,10)+x.slice(5,7)};
-  const dest=c.q||f.ap;
-  const rk=`https://www.aviasales.es/search/ALC${ddmm(day)}${esc(dest)}${r?ddmm(ret):''}1${CFG.marker?'?marker='+encodeURIComponent(CFG.marker):''}`;
+  const ddmm=s=>s.slice(8,10)+s.slice(5,7);
+  const rk=`https://www.aviasales.es/search/ALC${ddmm(day)}${esc(c.q||f.ap)}${r?ddmm(ret):''}1${CFG.marker?'?marker='+encodeURIComponent(CFG.marker):''}`;
   const hotels=c.hotels.map(h=>`<div class="hotel"><b>${esc(h.n)}<span class="tier">${esc(h.t)}</span></b><span class="z">${esc(h.z)}</span>
     <ul class="dist">${c.sights.map((s,i)=>`<li><span>${esc(s)}</span><span>${h.d[i]<3?`${h.d[i].toFixed(1).replace('.',',')} km · ${Math.max(1,Math.round(h.d[i]*13))} min a pie`:`${Math.round(h.d[i])} km · transporte`}</span></li>`).join('')}</ul>
-    <a class="btn s" href="https://www.booking.com/searchresults.es.html?ss=${encodeURIComponent(h.n+' '+c.city)}&checkin=${iso(day)}&checkout=${iso(ret||day+1)}${CFG.bookingAid?'&aid='+encodeURIComponent(CFG.bookingAid):''}" target="_blank" rel="noopener sponsored">Ver en Booking${ret?` · ${n} noche${n>1?'s':''}`:''}</a></div>`).join('');
+    <a class="btn s" href="https://www.booking.com/searchresults.es.html?ss=${encodeURIComponent(h.n+' '+c.city)}&checkin=${day}&checkout=${ret||addD(day,1)}${CFG.bookingAid?'&aid='+encodeURIComponent(CFG.bookingAid):''}" target="_blank" rel="noopener sponsored">Ver en Booking${ret?` · ${n} noche${n>1?'s':''}`:''}</a></div>`).join('');
   return `<article class="card" id="c-${esc(c.k)}"><span class="rank">#${rank}</span><h3>${esc(c.city)}</h3><div class="tag">${esc(c.tag)}</div>
   <div class="price"><b class="num" data-p="${x.t}">${eur(x.t)}</b>${r?'<span class="meta">ida y vuelta</span>':''}${dl}</div>
   <div class="legs"><div><span class="lg">Ida · ${lbl(day)} · ${esc(aln(f.al))}</span><span class="num">${esc(f.dep)} → ${esc(f.arr)}</span><span class="num">${eur(f.p)}</span></div>
   ${r?`<div><span class="lg">Vuelta · ${lbl(ret)} · ${esc(aln(r.al))}</span><span class="num">${esc(r.dep)} → ${esc(r.arr)}</span><span class="num">${eur(r.p)}</span></div>`:''}</div>
-  <div class="meta">Directo · ${esc(f.fn)} · llega a ${esc(f.ap)}${r&&r.ap!=f.ap?` · vuelta desde ${esc(r.ap)}`:''}${r&&r.al!=f.al?' · <span class="mix">combina aerolíneas</span>':''}</div>
+  <div class="meta">Directo${f.fn&&f.fn!='FR'?' · '+esc(f.fn):''} · llega a ${esc(f.ap)}${r&&r.ap!=f.ap?` · vuelta desde ${esc(r.ap)}`:''}${r&&r.al!=f.al?' · <span class="mix">combina aerolíneas</span>':''}</div>
   ${c.note?`<div class="note">${esc(c.note)}</div>`:''}
-  <div class="spark" aria-label="Precio total según el día de salida">${spark}</div>
+  <div class="spark" aria-label="Precio total según el día de salida este mes">${spark}</div>
   <div class="acts"><a class="btn p" href="${rk}" target="_blank" rel="noopener sponsored">Ver y reservar</a>
-  ${bd!=day&&bd>0?`<button class="btn best" data-shift="${bd}">Más barato saliendo el ${bd}: ${Math.round(mn)}€</button>`:''}</div>
+  ${bd&&bd!=day?`<button class="btn best" data-shift="${bd}">Más barato el ${lbl(bd)}: ${Math.round(mn)}€</button>`:''}</div>
   <details class="h"><summary>Dónde dormir y qué ver</summary>${hotels}</details></article>`;
 }
 function list(){
@@ -283,7 +299,7 @@ function list(){
     h=[...g.entries()].map(([n,xs],i)=>`<section class="country"><div class="ch"><span class="cc" style="background:${COUNTRY_COL[i%COUNTRY_COL.length]}">${esc(xs[0].c.cc.toUpperCase())}</span><h2>${esc(n)}</h2><span class="from">${xs.length} destino${xs.length>1?'s':''} · desde <b class="num">${eur(xs[0].t)}</b></span></div><div class="grid">${xs.map(x=>card(x,rk.get(x.c.k))).join('')}</div></section>`).join('')}
   $('#list').innerHTML=h;
   const off=D.cities.filter(c=>!trip(c,day,ret)&&(!qq||(c.city+' '+c.country).toLowerCase().includes(qq)));
-  $('#off').innerHTML=off.length?`Sin vuelo directo ${ret?'en esas fechas':'el '+day}: `+off.map(c=>{const why=!c.days[day]?'no sale ese día':'no vuelve ese día';return `<span class="offc">${esc(c.city)} <em>(${why})</em></span>`}).join(' · '):'';
+  $('#off').innerHTML=off.length?`Sin vuelo directo en esas fechas: `+off.map(c=>`<span class="offc">${esc(c.city)} <em>(${!leg(c.k,day,'out')?'no sale ese día':'no vuelve ese día'})</em></span>`).join(' · '):'';
   if(ro)ro.disconnect();ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target)}}),{rootMargin:'0px 0px -5% 0px'});
   document.querySelectorAll('.card').forEach((el,i)=>{el.style.transitionDelay=Math.min(i%6,5)*50+'ms';ro.observe(el)});
   countUp();
@@ -294,37 +310,38 @@ function countUp(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)ret
 function kpis(){const t=todays();
   $('#k1').textContent=t.length?eur(t[0].t):'–';$('#k1l').textContent=ret?'ida y vuelta más barato':'vuelo más barato del día';$('#k2').textContent=t.length;$('#k3').textContent=new Set(t.map(x=>x.c.country)).size;
   const L=lbl(day);$('#dayTitle').textContent=(ret?`${L} → ${lbl(ret)}`:L[0].toUpperCase()+L.slice(1))+(t.length?`: ${t[0].c.city} por ${Math.round(t[0].t)} €`:'');}
-function save(){try{localStorage.setItem('alc-trip',JSON.stringify([day,ret]))}catch(e){}}
-function render(){daysStrip();kpis();board();routes();list()}
-function pick(d){d=+d;
-  if(mode=='out'){if(d>28)return;const n=nights();day=d;if(ret!=null){ret=d+Math.max(1,n);if(ret>38)ret=38}mode='ret'}
-  else{if(d<=day)return;ret=d;mode='out'}
-  save();render();const b=document.querySelector(`.day[data-d="${mode=='ret'?(ret||day+1):day}"]`);if(b)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}
-function shift(d){const n=nights();day=+d;if(ret!=null)ret=Math.min(38,day+n);mode='out';save();render();
-  const b=document.querySelector(`.day[data-d="${day}"]`);if(b)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}
+function save(){try{localStorage.setItem('alc-trip2',JSON.stringify([day,ret]))}catch(e){}}
+function render(){daysStrip();ensure().then(()=>{daysStrip();kpis();board();routes();list()})}
+function focusDay(s){setTimeout(()=>{const b=document.querySelector(`.day[data-d="${s}"]`);if(b)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})},60)}
+function pick(s){
+  if(mode=='out'){if(s<TODAY)return;const n=nights();day=s;if(ret!=null)ret=addD(s,Math.max(1,n));mode='ret'}
+  else{if(s<=day)return;ret=s;mode='out'}
+  if(ret)view=(mode=='ret'?ret:day).slice(0,7);save();render();focusDay(mode=='ret'?(ret||addD(day,1)):day)}
+function shift(s){const n=nights();day=s;if(ret!=null)ret=addD(s,n);mode='out';view=day.slice(0,7);save();render();focusDay(day)}
 function ago(iso){const m=Math.max(0,Math.round((Date.now()-new Date(iso))/60000));return m<60?`hace ${m} min`:`hace ${Math.round(m/60)} h`}
 
 document.addEventListener('click',e=>{
   const d=e.target.closest('.day[data-d]');if(d){pick(d.dataset.d);return}
+  const mo=e.target.closest('.mo[data-m]');if(mo){view=mo.dataset.m;daysStrip();load(view).then(daysStrip);return}
   const sh=e.target.closest('[data-shift]');if(sh){shift(sh.dataset.shift);return}
-  if(e.target.closest('#pkO')){mode='out';daysStrip();return}
-  if(e.target.closest('#pkR')){mode='ret';if(ret==null)ret=Math.min(38,day+3);save();render();return}
-  if(e.target.closest('#ow')){if(ret==null){ret=Math.min(38,day+3)}else{ret=null;mode='out'}save();render();return}
+  if(e.target.closest('#pkO')){mode='out';view=day.slice(0,7);daysStrip();focusDay(day);return}
+  if(e.target.closest('#pkR')){mode='ret';if(ret==null)ret=addD(day,3);view=ret.slice(0,7);save();render();focusDay(ret);return}
+  if(e.target.closest('#ow')){if(ret==null){ret=addD(day,3)}else{ret=null;mode='out'}save();render();return}
   const r=e.target.closest('[data-go]');if(r){const el=document.getElementById('c-'+r.dataset.go);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.animate?.([{boxShadow:'0 0 0 4px #ff4b2b'},{boxShadow:'0 0 0 0 #ff4b2b00'}],{duration:1600})}}
 });
-document.addEventListener('keydown',e=>{if(e.target.matches('[data-go]')&&(e.key=='Enter'||e.key==' ')){e.preventDefault();e.target.click()}
-});
+document.addEventListener('keydown',e=>{if(e.target.matches('[data-go]')&&(e.key=='Enter'||e.key==' ')){e.preventDefault();e.target.click()}});
 $('#q').addEventListener('input',e=>{q=e.target.value;list()});
 $('#max').addEventListener('input',e=>{max=+e.target.value;$('#maxv').textContent=max>=400?'400+ €':max+' €';if(max>=400)max=1e9;list()});
 $('#sortBtn').addEventListener('click',e=>{flat=!flat;e.target.setAttribute('aria-pressed',flat);e.target.textContent=flat?'Agrupar por países':'Ver lista sin agrupar';list()});
 
 const fitMap=()=>$('#map').setAttribute('preserveAspectRatio',innerWidth<700?'xMidYMin meet':'xMaxYMid meet');fitMap();addEventListener('resize',fitMap);
 drawMap();
-fetch('data.json?v='+Date.now()).then(r=>r.json()).then(j=>{D=j;
-  const u=()=>{$('#upd').textContent=`Precios actualizados ${ago(D.updated)}`};u();setInterval(u,60000);
-  $('#src').textContent=`Última consulta: ${new Date(D.updated).toLocaleString('es-ES',{dateStyle:'long',timeStyle:'short'})} · Fuente: ${D.source} · ${D.cities.length} destinos en Europa.`;
-  render();setTimeout(()=>document.querySelector(`.day[data-d="${day}"]`)?.scrollIntoView({inline:'center',block:'nearest'}),50);
-}).catch(()=>{$('#upd').textContent='No se pudieron cargar los precios';$('#list').innerHTML='<div class="empty">No se pudo cargar data.json. Recarga la página.</div>'});
+Promise.all([fetch('data/index.json?v='+Date.now()).then(r=>r.json()),fetch('data/cities.json?v='+Date.now()).then(r=>r.json())]).then(([ix,cs])=>{IDX=ix;D={cities:cs};
+  const ms=Object.keys(IDX.months);if(!ms.includes(day.slice(0,7))||day<TODAY){day=addD(TODAY,14);ret=addD(day,4)}if(ret&&ret<=day)ret=addD(day,3);view=day.slice(0,7);
+  const u=()=>{$('#upd').textContent=`Precios actualizados ${ago(IDX.updated)}`};u();setInterval(u,60000);
+  $('#src').textContent=`Última consulta: ${new Date(IDX.updated).toLocaleString('es-ES',{dateStyle:'long',timeStyle:'short'})} · Fuente: ${IDX.source} · ${cs.length} destinos en Europa · ${ms.length} meses.`;
+  render();focusDay(day);
+}).catch(()=>{$('#upd').textContent='No se pudieron cargar los precios';$('#list').innerHTML='<div class="empty">No se pudieron cargar los precios. Recarga la página.</div>'});
 }
 </script>
 </body>
