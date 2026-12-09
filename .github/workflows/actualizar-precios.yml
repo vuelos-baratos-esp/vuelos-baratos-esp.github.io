@@ -9,11 +9,16 @@ on:
         default: ""
 permissions:
   contents: write
-concurrency: precios
 jobs:
   precios:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        origin: [ALC, MAD, BCN, VLC, AGP, SVQ, BIO, PMI]
+    concurrency: precios-${{ matrix.origin }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,10 +27,17 @@ jobs:
       - name: Descargar precios
         env:
           TP_TOKEN: ${{ secrets.TP_TOKEN }}
+          ORIGIN: ${{ matrix.origin }}
         run: python3 scripts/fetch_year.py "${{ github.event.inputs.meses }}"
       - name: Guardar si han cambiado
         run: |
           git config user.name "actualizador"
           git config user.email "actions@users.noreply.github.com"
           git add data
-          git diff --cached --quiet || (git commit -m "Precios $(date -u +%Y-%m-%dT%H:%MZ)" && git pull --rebase -q && git push)
+          git diff --cached --quiet && exit 0
+          git commit -m "Precios ${{ matrix.origin }} $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3 4 5 6; do
+            git pull --rebase -X theirs -q && git push && exit 0
+            sleep $((RANDOM % 20 + 5))
+          done
+          exit 1

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vuelos baratos desde Alicante</title>
-<meta name="description" content="Vuelos directos y baratos desde Alicante a toda Europa: elige ida y vuelta, compara todas las aerolíneas y encuentra hotel céntrico. Precios actualizados cada hora.">
+<title>Vuelos baratos desde España</title>
+<meta name="description" content="Vuelos directos y baratos desde Alicante, Madrid, Barcelona, Valencia, Málaga, Sevilla, Bilbao y Palma a toda Europa: elige ida y vuelta, compara todas las aerolíneas y encuentra hotel céntrico. Precios actualizados cada hora.">
 <meta property="og:title" content="Vuelos baratos desde Alicante"><meta property="og:description" content="Elige ida y vuelta y mira los destinos europeos más baratos desde Alicante, actualizados cada hora.">
 <meta name="claude:search" content="Panel animado de vuelos baratos de ida y vuelta desde Alicante a toda Europa durante todo el año, con precios reales que se refrescan cada hora. Eliges día de ida y de vuelta en una tira de calendario y ves los destinos agrupados por país y ordenados de más barato a más caro, sobre un mapa con aviones volando. Cada destino trae hoteles céntricos con distancias a lo imprescindible. Parecido a un tablero de salidas de aeropuerto o a un buscador de chollos de vuelos.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,7 +12,7 @@
 <style>
 /* VOICE: atardecer mediterráneo, ganas de escaparse; directo, con chispa
    IDEA: el tablero de salidas del aeropuerto de Alicante, con las paletas que giran
-   PICTURE: mapa de Europa a todo lo ancho con rutas que salen de ALC y aviones volando
+   PICTURE: mapa de Europa a todo lo ancho con rutas que salen de la ciudad elegida y aviones volando
    COLOUR and TYPE: arena, mar profundo, coral de puesta de sol; Unbounded + Manrope, cifras en mono
    LAYOUT: mapa-portada, tira de 28 días, tablero top, países en bloques */
 :root{color-scheme:light dark;--bg:light-dark(#f7efe2,#061d20);--ink:light-dark(#0b2f33,#f3e9d8);--sea:light-dark(#0d4d52,#0f3c40);--card:light-dark(#fffaf2,#0b2a2e);--line:light-dark(#e6d8c2,#1d4448);--mut:light-dark(#5d6f6c,#a9b9b4);--coral:#ff4b2b;--turq:#12b5a5;--sun:#ffb547}
@@ -61,6 +61,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hint{font-size:14px;opacity:.85;margin-left:auto}
 .legs{display:grid;gap:4px;font-size:14px}.legs>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;padding:6px 10px;border-radius:10px;background:#12b5a514}
 .legs>div+div{background:#ffb54722}.legs .lg{font-weight:700}
+.origins{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.og{border:1px solid #ffffff40;background:#0f3c40aa;color:#f6ecdc;border-radius:99px;padding:6px 14px;min-height:36px;font-weight:700;backdrop-filter:blur(6px)}
+.og[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#fff}
 .months{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px) 0;scrollbar-width:none}
 .mo{flex:none;border:1px solid #ffffff30;background:transparent;color:#f6ecdc;border-radius:99px;padding:6px 14px;min-height:36px;font-weight:700;text-transform:capitalize}
 .mo[aria-pressed=true]{background:#f6ecdc;color:#0b2f33}
@@ -136,7 +139,8 @@ footer b{color:#fff}
   <svg class="map" id="map" preserveAspectRatio="xMaxYMid meet" aria-label="Mapa de rutas desde Alicante"></svg>
   <div class="txt wrap" style="width:100%">
     <div class="live"><span class="dot"></span><span id="upd">Cargando precios…</span></div>
-    <h1>Vuela desde Alicante, <em>¿a dónde?</em></h1>
+    <div class="origins" id="origins" aria-label="Ciudad de salida"></div>
+    <h1>Vuela desde <span id="oname">Alicante</span>, <em>¿a dónde?</em></h1>
     <div class="kpis">
       <div><b id="k1">–</b><span id="k1l">ida y vuelta más barato</span></div>
       <div><b id="k2">–</b><span>destinos con esas fechas</span></div>
@@ -164,7 +168,7 @@ footer b{color:#fff}
   <div id="off" class="off"></div>
 </div></main>
 <footer class="band"><div class="wrap">
-  <p><b>De dónde salen los precios.</b> Vuelos directos de todas las aerolíneas que salen de Alicante, encontrados en búsquedas recientes de Aviasales y actualizados cada hora. Cada trayecto se busca por separado, así que la ida y la vuelta pueden ser de compañías distintas. Son precios por persona en euros, sin maleta facturada, y pueden haber cambiado: el precio final es el que veas al reservar.</p>
+  <p><b>De dónde salen los precios.</b> Vuelos directos de todas las aerolíneas que salen de la ciudad que elijas, encontrados en búsquedas recientes de Aviasales y actualizados cada hora. Cada trayecto se busca por separado, así que la ida y la vuelta pueden ser de compañías distintas. Son precios por persona en euros, sin maleta facturada, y pueden haber cambiado: el precio final es el que veas al reservar.</p>
   <p><b>Hoteles.</b> Selección de hoteles céntricos y conocidos. Distancias en línea recta, aproximadas.</p>
   <p><b>Enlaces de afiliado.</b> Si reservas desde esta web podemos recibir una pequeña comisión, sin coste extra para ti. No estamos vinculados a ninguna aerolínea.</p>
   <p id="src"></p>
@@ -199,7 +203,9 @@ const LAND=[[[-9.5,37],[-8.9,36.9],[-6.3,36.8],[-5.6,36],[-4.4,36.7],[-2.1,36.7]
 [[-12,35.8],[-5.9,35.8],[-2,35.1],[1,36.5],[8,37],[11,37.1],[11,30],[-12,30]]];
 const L0=-11,L1=27.5,A0=35.3,A1=61.2,K=Math.cos(48*Math.PI/180),S=24;
 const P=(lon,lat)=>[((lon-L0)*K*S).toFixed(1),((A1-lat)*S).toFixed(1)];
-const ALC=P(-0.48,38.28);
+const ORIGINS=[['ALC','Alicante',-0.48,38.28],['MAD','Madrid',-3.70,40.42],['BCN','Barcelona',2.17,41.39],['VLC','Valencia',-0.38,39.47],['AGP','Málaga',-4.42,36.72],['SVQ','Sevilla',-5.98,37.39],['BIO','Bilbao',-2.93,43.26],['PMI','Palma',2.65,39.57]].map(([code,name,lon,lat])=>({code,name,lon,lat}));
+let ORI=ORIGINS[0];try{const o=localStorage.getItem('alc-origin');ORI=ORIGINS.find(x=>x.code==o)||ORI}catch(e){}
+let ALC=P(ORI.lon,ORI.lat);
 function drawMap(){
   const W=((L1-L0)*K*S).toFixed(0),H=((A1-A0)*S).toFixed(0),m=$('#map');
   m.setAttribute('viewBox',`0 0 ${W} ${H}`);
@@ -214,7 +220,7 @@ function drawMap(){
   <g fill="url(#ld)" stroke="#2c7470" stroke-width="1.2" stroke-linejoin="round">${land}</g>
   <circle cx="${ALC[0]}" cy="${ALC[1]}" r="120" fill="url(#sun)"/><g id="routes"></g>
   <circle cx="${ALC[0]}" cy="${ALC[1]}" r="7" fill="#ff4b2b" stroke="#fff" stroke-width="2.5"/>
-  <text class="city-lbl" x="${+ALC[0]+12}" y="${+ALC[1]+16}" style="font-size:14px;font-weight:700">ALICANTE</text>`;
+  <text class="city-lbl" x="${+ALC[0]+12}" y="${+ALC[1]+16}" style="font-size:14px;font-weight:700">${esc(ORI.name.toUpperCase())}</text>`;
 }
 function arc(c){const b=P(c.lon,c.lat),mx=(+ALC[0]+ +b[0])/2,my=(+ALC[1]+ +b[1])/2,dx=b[0]-ALC[0],dy=b[1]-ALC[1];
   return {b,d:`M${ALC[0]},${ALC[1]} Q${(mx-dy*.22).toFixed(1)},${(my+dx*.22).toFixed(1)} ${b[0]},${b[1]}`}}
@@ -231,7 +237,7 @@ const lbl=s=>{const d=dOf(s);return `${WD[d.getDay()]} ${d.getDate()} ${MES[d.ge
 const mlbl=m=>{const [y,mm]=m.split('-').map(Number);return MES[mm-1]+(y!=new Date().getFullYear()?' '+String(y).slice(2):'')};
 const M={},loading={};
 const nights=()=>ret?diff(day,ret):0;
-function load(m){if(M[m]||loading[m]||!IDX.months[m])return Promise.resolve();loading[m]=fetch(`data/${m}.json?v=${encodeURIComponent(IDX.months[m])}`).then(r=>r.json()).then(j=>{M[m]=j}).catch(()=>{M[m]={out:{},ret:{}}});return loading[m]}
+function load(m){if(M[m]||loading[m]||!IDX.months[m])return Promise.resolve();loading[m]=fetch(`data/${ORI.code}/${m}.json?v=${encodeURIComponent(IDX.months[m])}`).then(r=>r.json()).then(j=>{M[m]=j}).catch(()=>{M[m]={out:{},ret:{}}});return loading[m]}
 const nextM=m=>{const [y,mm]=m.split('-').map(Number);return mm==12?`${y+1}-01`:`${y}-${pad(mm+1)}`};
 function ensure(){const ms=new Set([day.slice(0,7),nextM(day.slice(0,7)),view]);if(ret)ms.add(ret.slice(0,7));return Promise.all([...ms].map(load))}
 function leg(k,s,dir){const m=M[s.slice(0,7)];return m&&m[dir][k]?m[dir][k][String(+s.slice(8))]:null}
@@ -273,7 +279,7 @@ function card(x,rank){
   const dd=(f.pp!=null?f.p-f.pp:0)+(r&&r.pp!=null?r.p-r.pp:0);
   const dl=Math.abs(dd)>.009?`<span class="delta ${dd>0?'up':'dn'}">${dd>0?'▲ sube':'▼ baja'} ${eur(Math.abs(dd))}</span>`:'';
   const ddmm=s=>s.slice(8,10)+s.slice(5,7);
-  const rk=`https://www.aviasales.es/search/ALC${ddmm(day)}${esc(c.q||f.ap)}${r?ddmm(ret):''}1${CFG.marker?'?marker='+encodeURIComponent(CFG.marker):''}`;
+  const rk=`https://www.aviasales.es/search/${ORI.code}${ddmm(day)}${esc(c.q||f.ap)}${r?ddmm(ret):''}1${CFG.marker?'?marker='+encodeURIComponent(CFG.marker):''}`;
   const hotels=c.hotels.map(h=>`<div class="hotel"><b>${esc(h.n)}<span class="tier">${esc(h.t)}</span></b><span class="z">${esc(h.z)}</span>
     <ul class="dist">${c.sights.map((s,i)=>`<li><span>${esc(s)}</span><span>${h.d[i]<3?`${h.d[i].toFixed(1).replace('.',',')} km · ${Math.max(1,Math.round(h.d[i]*13))} min a pie`:`${Math.round(h.d[i])} km · transporte`}</span></li>`).join('')}</ul>
     <a class="btn s" href="https://www.booking.com/searchresults.es.html?ss=${encodeURIComponent(h.n+' '+c.city)}&checkin=${day}&checkout=${ret||addD(day,1)}${CFG.bookingAid?'&aid='+encodeURIComponent(CFG.bookingAid):''}" target="_blank" rel="noopener sponsored">Ver en Booking${ret?` · ${n} noche${n>1?'s':''}`:''}</a></div>`).join('');
@@ -322,6 +328,7 @@ function ago(iso){const m=Math.max(0,Math.round((Date.now()-new Date(iso))/60000
 
 document.addEventListener('click',e=>{
   const d=e.target.closest('.day[data-d]');if(d){pick(d.dataset.d);return}
+  const og=e.target.closest('.og[data-o]');if(og){setOrigin(og.dataset.o);return}
   const mo=e.target.closest('.mo[data-m]');if(mo){view=mo.dataset.m;daysStrip();load(view).then(daysStrip);return}
   const sh=e.target.closest('[data-shift]');if(sh){shift(sh.dataset.shift);return}
   if(e.target.closest('#pkO')){mode='out';view=day.slice(0,7);daysStrip();focusDay(day);return}
@@ -336,11 +343,17 @@ $('#sortBtn').addEventListener('click',e=>{flat=!flat;e.target.setAttribute('ari
 
 const fitMap=()=>$('#map').setAttribute('preserveAspectRatio',innerWidth<700?'xMidYMin meet':'xMaxYMid meet');fitMap();addEventListener('resize',fitMap);
 drawMap();
-Promise.all([fetch('data/index.json?v='+Date.now()).then(r=>r.json()),fetch('data/cities.json?v='+Date.now()).then(r=>r.json())]).then(([ix,cs])=>{IDX=ix;D={cities:cs};
-  const ms=Object.keys(IDX.months);if(!ms.includes(day.slice(0,7))||day<TODAY){day=addD(TODAY,14);ret=addD(day,4)}if(ret&&ret<=day)ret=addD(day,3);view=day.slice(0,7);
-  const u=()=>{$('#upd').textContent=`Precios actualizados ${ago(IDX.updated)}`};u();setInterval(u,60000);
-  $('#src').textContent=`Última consulta: ${new Date(IDX.updated).toLocaleString('es-ES',{dateStyle:'long',timeStyle:'short'})} · Fuente: ${IDX.source} · ${cs.length} destinos en Europa · ${ms.length} meses.`;
-  render();focusDay(day);
+function origins(){$('#origins').innerHTML=ORIGINS.map(o=>`<button class="og" data-o="${o.code}" aria-pressed="${o.code==ORI.code}">${esc(o.name)}</button>`).join('');$('#oname').textContent=ORI.name;document.title=`Vuelos baratos desde ${ORI.name}`}
+function setOrigin(code){const o=ORIGINS.find(x=>x.code==code);if(!o||o==ORI)return;ORI=o;try{localStorage.setItem('alc-origin',code)}catch(e){}
+  ALC=P(ORI.lon,ORI.lat);for(const k in M)delete M[k];for(const k in loading)delete loading[k];origins();drawMap();$('#routes').innerHTML='';$('#list').innerHTML='<div class="empty">Cargando vuelos…</div>';
+  fetch(`data/${ORI.code}/index.json?v=`+Date.now()).then(r=>r.json()).then(ix=>{IDX=ix;start()}).catch(()=>{IDX={months:{},updated:new Date().toISOString(),source:''};$('#list').innerHTML='<div class="empty">Aún estamos cargando los vuelos de esta ciudad. Vuelve en unos minutos.</div>';daysStrip()})}
+let tick=null;
+function start(){const ms=Object.keys(IDX.months);if(!ms.includes(day.slice(0,7))||day<TODAY){day=addD(TODAY,14);ret=addD(day,4)}if(ret&&ret<=day)ret=addD(day,3);view=day.slice(0,7);
+  const u=()=>{$('#upd').textContent=`Precios actualizados ${ago(IDX.updated)}`};u();clearInterval(tick);tick=setInterval(u,60000);
+  $('#src').textContent=`Última consulta: ${new Date(IDX.updated).toLocaleString('es-ES',{dateStyle:'long',timeStyle:'short'})} · Fuente: ${IDX.source} · ${D.cities.length} destinos en Europa · ${ms.length} meses.`;
+  render();focusDay(day)}
+origins();
+Promise.all([fetch(`data/${ORI.code}/index.json?v=`+Date.now()).then(r=>r.json()),fetch('data/cities.json?v='+Date.now()).then(r=>r.json())]).then(([ix,cs])=>{IDX=ix;D={cities:cs};start();return;
 }).catch(()=>{$('#upd').textContent='No se pudieron cargar los precios';$('#list').innerHTML='<div class="empty">No se pudieron cargar los precios. Recarga la página.</div>'});
 }
 </script>
